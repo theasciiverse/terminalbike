@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/gdamore/tcell/v2"
@@ -652,7 +653,7 @@ func (g *game) drawOpening(s tcell.Screen) {
 	drawString(s, (g.w-len(quitMsg))/2, subY+2, bg.Foreground(tcell.ColorGray), quitMsg)
 
 	controls := []string{
-		"↑↓/wk/jk : Lane    →/d/l : Accel    ←/a/h : Brake    Space : Turbo",
+		"↑↓/ws/kj : Lane    →/d/l : Accel    ←/a/h : Brake    Space : Turbo",
 		"#=Block   /=Ramp   »=CoolZone   ~=Mud   @=Rival",
 	}
 	cstyle := bg.Foreground(tcell.ColorAqua)
@@ -838,7 +839,11 @@ func (g *game) drawFooter(s tcell.Screen) {
 	if g.finishing {
 		displayDist = trackLength
 	}
-	info := fmt.Sprintf("  Time: %5.1fs   Speed: %3.0f   Mode: %s   Dist: %3d/%d   TEMP ",
+	format := "  Time: %5.1fs   Speed: %3.0f   Mode: %s   Dist: %3d/%d   TEMP "
+	if g.w < 90 { // closer together, so that the whole gauge fits in 80 columns
+		format = strings.ReplaceAll(format, "   ", " ")
+	}
+	info := fmt.Sprintf(format,
 		g.elapsed.Seconds(), g.speed, modeStr, displayDist, trackLength)
 	drawString(s, 0, baseY, st, info)
 
@@ -862,8 +867,11 @@ func (g *game) drawFooter(s tcell.Screen) {
 
 	if g.temp >= tempMax || g.overheatTimer > 0 {
 		label := " OVERHEAT!"
-		lx := barX + barW + 1
-		drawString(s, lx, baseY, bgStyle.Foreground(tcell.ColorRed).Bold(true), label)
+		lx, ly := barX+barW+1, baseY
+		if lx+len(label) > g.w { // no room beside the gauge: below it
+			lx, ly = g.w-len(label)-1, baseY+1
+		}
+		drawString(s, lx, ly, bgStyle.Foreground(tcell.ColorRed).Bold(true), label)
 	}
 
 	legendY := baseY + 1
@@ -969,7 +977,7 @@ func (g *game) drawFinish(s tcell.Screen) {
 }
 
 func drawString(s tcell.Screen, x, y int, style tcell.Style, str string) {
-	for i, r := range str {
+	for i, r := range []rune(str) {
 		s.SetContent(x+i, y, r, nil, style)
 	}
 }
