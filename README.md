@@ -3,37 +3,21 @@
 ![title](assets/title.png)
 ![gameplay](assets/gameplay.png)
 
-Exciting bike racing game in your terminal.
+Five lanes, one bike, ramps, mud and riders who won't move over. Open the
+throttle, hit the turbo, and keep an eye on the engine: after four seconds of
+that it boils.
 
-## Install
+This is the Asciiverse edition: `PATCHES.md` lists what it changes. The game is
+Jun Tanaka's, from https://github.com/j-un/terminalbike
 
-Download the archive for your OS and architecture from the [Releases](https://github.com/j-un/terminalbike/releases) page, extract it, and place the `terminalbike` binary somewhere in your `PATH`.
+## Play
 
-#### macOS note
+    av install terminalbike
+    av play terminalbike
 
-The released binaries are not code-signed, so macOS Gatekeeper may block execution with a message like "Apple could not verify `terminalbike` is free of malware". If you see this, either remove the quarantine attribute from the downloaded binary:
-
-```sh
-xattr -d com.apple.quarantine ./terminalbike
-```
-
-or build it yourself from source (see below).
-
-### Build from source
-
-Requires [Go](https://go.dev/) to be installed.
-
-```sh
-make build
-```
-
-## Run
-
-```sh
-terminalbike
-```
-
-Recommended terminal size: **80×24 or larger**. Wider screens are more fun!
+It runs on Linux, macOS and Windows, in a window of **80x16 or larger**. A wider
+window shows more of the track ahead. It is one small program: a release archive
+from this repository works on its own too.
 
 ## Controls
 
@@ -52,8 +36,30 @@ Recommended terminal size: **80×24 or larger**. Wider screens are more fun!
 
 | Symbol | Meaning                                |
 | ------ | -------------------------------------- |
-| `#`    | Block — crash on contact               |
-| `/`    | Ramp — jump over obstacles             |
-| `»`    | Cool zone — instantly cools the engine |
-| `~`    | Mud — resets speed to default          |
-| `@`    | Rival — crash on contact               |
+| `#`    | Block, crash on contact               |
+| `/`    | Ramp, jump over obstacles             |
+| `»`    | Cool zone, instantly cools the engine |
+| `~`    | Mud, resets speed to default          |
+| `@`    | Rival, crash on contact               |
+
+## Best times
+
+Your three fastest races are kept in
+`~/.local/state/terminalbike/best-times.json` (in `$XDG_STATE_HOME` if you set it;
+on Windows `%LOCALAPPDATA%\terminalbike\best-times.json`). Delete the file to start
+afresh. The auto player's times are forgotten when it stops.
+
+If something goes wrong, `LOG_LEVEL=debug terminalbike 2>bike.log` keeps a log of
+the races.
+
+## Build from source
+
+With [Go](https://go.dev/) 1.26 or newer:
+
+    git clone https://github.com/theasciiverse/terminalbike.git
+    cd terminalbike
+    go build -o terminalbike .
+
+## License
+
+MIT, see [LICENSE](LICENSE).

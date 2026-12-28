@@ -1,14 +1,26 @@
-# CLAUDE.md
+# Terminal Bike (Asciiverse packaging)
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Jun Tanaka's side-on bike race (Go, tcell, MIT), packaged for the Asciiverse
+catalog (id `terminalbike`, kind `game`, genre `racing`). Not our code: keep our
+changes small and separate, and list every one in PATCHES.md. The riding stays
+as upstream made it.
 
-## Testing
+- `upstream` is github.com/j-un/terminalbike (branch `main`; its tags are not
+  fetched or pushed); ours is branch `asciiverse`, `origin`
+  github.com/theasciiverse/terminalbike.
+- Build: `go build -o out/terminalbike .`; test: `go vet ./... && go test ./...`;
+  all six archives: `asciiverse/build.sh dist`.
+- Play it by script: `python3 asciiverse/play-check.py out/terminalbike` (its own
+  scratch folders, about two minutes). `asciiverse/bike.py` reads the track off
+  the screen and rides.
+- Best times are in `$XDG_STATE_HOME/terminalbike`. Scripted runs set a scratch
+  `HOME` and `XDG_STATE_HOME` in the same command.
+- Release: tag `v<version>+<date of upstream's last commit>-av.<n>`, push it.
+- Preview: `python3 asciiverse/record-preview.py out/terminalbike`.
+- Catalog drafts: `asciiverse/terminalbike.toml` and `.md`, copied to hub. Never
+  compare it to other bike games on the page.
 
-@~/.claude/TESTING.md
-
-## Commands
-
-Releases: `scripts/release-tag.sh vX.Y.Z` requires a clean tree with `HEAD == origin/main` before it will create and push the annotated tag that triggers `.github/workflows/release.yml`.
+Upstream's notes on the code, unchanged:
 
 ## Architecture
 
