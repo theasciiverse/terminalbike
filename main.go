@@ -103,7 +103,7 @@ type game struct {
 
 	countdown float64 // seconds remaining before the game becomes playable (0 = ready)
 
-	bestTimes     []float64 // top-3 normal-mode finish times (in-memory only)
+	bestTimes     []float64 // top-3 normal-mode finish times (kept on disk by follower)
 	bestTimesAuto []float64 // top-3 auto-mode finish times; cleared on return to opening
 	lastBestRank  int       // rank of the most recent finish (1-3), 0 = not ranked
 
@@ -994,6 +994,7 @@ func main() {
 	w, h := screen.Size()
 	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
 	g := newGame(w, h, rng)
+	follower := follow(g)
 
 	events := make(chan tcell.Event, 16)
 	quit := make(chan struct{})
@@ -1020,10 +1021,13 @@ loop:
 		case ev := <-events:
 			switch e := ev.(type) {
 			case *tcell.EventKey:
+				session.Debug("key", "name", e.Name())
 				if g.handleKey(e) {
 					break loop
 				}
 			case *tcell.EventResize:
+				cols, rows := e.Size()
+				session.Debug("resize", "cols", cols, "rows", rows)
 				screen.Sync()
 			}
 		case now := <-ticker.C:
@@ -1033,6 +1037,7 @@ loop:
 				g.autoStep(dt)
 			}
 			g.update(dt)
+			follower.step(g, dt)
 			g.draw(screen)
 			screen.Show()
 		}
