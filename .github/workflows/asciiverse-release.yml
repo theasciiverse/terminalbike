@@ -1,0 +1,56 @@
+# Builds Terminal Bike for the Asciiverse catalog: one archive per
+# target, named terminalbike-<target>.tar.gz (Linux, macOS) or .zip
+# (Windows), plus a SHA256SUMS file, attached to a GitHub release
+# (hub/catalog/SCHEMA.md, release.source = "github").
+#
+# Tags look like v1.5.0+20261130-av.1: upstream's version, the day of
+# upstream's last commit, then our packaging release. The game is pure Go, so
+# with cgo off one Linux runner cross-builds every target and the Linux
+# binaries are static (named musl, the target av looks for first).
+
+# Runs on a tag, or by hand with one.
+
+name: asciiverse-release
+
+on:
+  push:
+    tags: ["*-av.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing tag to build and release"
+        required: true
+
+env:
+  ID: terminalbike
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Test
+        run: go vet ./... && go test ./...
+
+      - name: Build and package
+        run: asciiverse/build.sh dist
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Terminal Bike $TAG" \
+                 --notes "Jun Tanaka's side-on bike race (github.com/j-un/terminalbike), built for the Asciiverse catalog: one program for Linux, macOS and Windows, on x86-64 and ARM64. MIT license. Changes: see PATCHES.md."
+          gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber

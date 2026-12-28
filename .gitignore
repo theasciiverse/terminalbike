@@ -78,3 +78,8 @@ skills-lock.json
 
 terminalbike
 
+
+# Asciiverse packaging
+/out/
+/dist/
+__pycache__/
