@@ -43,7 +43,7 @@ mouse = false
 # boiling engine, the second a new best time
 [media]
 cast = "asciiverse/terminalbike.cast"
-thumbnail_at = 12.0
+thumbnail_at = 18.0
 
 [release]
 source = "github"
